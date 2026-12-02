@@ -7,11 +7,11 @@ const cari = document.querySelector('#cari');
 const filterKategori = document.querySelector('#filterKategori');
 
 function saring() {
-  const kata = cari.value.trim();
+  const kata = cari.value.trim().toLowerCase();
   const kategori = filterKategori.value;
   return KARYA.filter((k) =>
     (kategori === 'semua' || k.kategori === kategori) &&
-    k.judul.includes(kata));
+    k.judul.toLowerCase().includes(kata));
 }
 
 function kartu(k) {
@@ -35,20 +35,21 @@ function kartu(k) {
 function tampil() {
   const hasil = saring();
   galeri.replaceChildren(...hasil.map(kartu));
-  jumlah.textContent = `Menampilkan ${KARYA.length} dari ${KARYA.length} karya`;
+  jumlah.textContent = `Menampilkan ${hasil.length} dari ${KARYA.length} karya`;
 }
 
-function pasangDetail() {
-  galeri.querySelectorAll('button[data-id]').forEach((tombol) => {
-    tombol.addEventListener('click', () => {
-      const k = KARYA.find((x) => x.id === Number(tombol.dataset.id));
-      detail.hidden = false;
-      detail.textContent = `${k.judul} — ${k.kategori}, dibuat oleh ${k.pembuat} (${k.tahun}).`;
-    });
-  });
+function tampilDetail(id) {
+  const k = KARYA.find((x) => x.id === id);
+  detail.hidden = false;
+  detail.textContent = `${k.judul} — ${k.kategori}, dibuat oleh ${k.pembuat} (${k.tahun}).`;
 }
+
+// Delegasi event: satu listener di induk (#galeri) tetap hidup walau kartu dibuat ulang oleh tampil().
+galeri.addEventListener('click', (e) => {
+  const tombol = e.target.closest('button[data-id]');
+  if (tombol) tampilDetail(Number(tombol.dataset.id));
+});
 
 tampil();
-pasangDetail();
 cari.addEventListener('input', tampil);
-document.querySelector('#filter-kategori').addEventListener('change', tampil);
+document.querySelector('#filterKategori').addEventListener('change', tampil);
