@@ -38,17 +38,18 @@ function tampil() {
   jumlah.textContent = `Menampilkan ${hasil.length} dari ${KARYA.length} karya`;
 }
 
-function pasangDetail() {
-  galeri.querySelectorAll('button[data-id]').forEach((tombol) => {
-    tombol.addEventListener('click', () => {
-      const k = KARYA.find((x) => x.id === Number(tombol.dataset.id));
-      detail.hidden = false;
-      detail.textContent = `${k.judul} — ${k.kategori}, dibuat oleh ${k.pembuat} (${k.tahun}).`;
-    });
-  });
+function tampilDetail(id) {
+  const k = KARYA.find((x) => x.id === id);
+  detail.hidden = false;
+  detail.textContent = `${k.judul} — ${k.kategori}, dibuat oleh ${k.pembuat} (${k.tahun}).`;
 }
 
+// Delegasi event: satu listener di induk (#galeri) tetap hidup walau kartu dibuat ulang oleh tampil().
+galeri.addEventListener('click', (e) => {
+  const tombol = e.target.closest('button[data-id]');
+  if (tombol) tampilDetail(Number(tombol.dataset.id));
+});
+
 tampil();
-pasangDetail();
 cari.addEventListener('input', tampil);
 document.querySelector('#filterKategori').addEventListener('change', tampil);
